@@ -2,6 +2,9 @@ CLAUDE.md
 example_prompt.txt
 #daily_progress.md
 
+# Windows download markers left by copying files into WSL
+*:Zone.Identifier
+
 # Python
 __pycache__/
 *.py[cod]
