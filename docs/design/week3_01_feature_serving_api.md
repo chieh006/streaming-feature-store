@@ -903,7 +903,8 @@ numbers on the divergence (train/serve skew).
 
 **TL;DR:** "fast to answer" (5 ms serving SLA) is not "fresh" (seconds-to-minutes
 freshness SLA) — the API's read is the smallest contributor to total staleness;
-the upstream stages (mainly the window refresh interval and watermark delay) dominate.
+the upstream stages dominate, mainly the window refresh interval (the wait for the
+window's next scheduled emission, not compute time) and watermark delay.
 
 ## Appendix A: Why the freshness gap is "eventual consistency", not CAP's "C"
 

@@ -1,8 +1,12 @@
 # Daily Progress
 
+## 2026-06-16
+- Read ### 11.4
+
+
 ## 2026-06-15
 - Verified `week3_01_feature_serving_api.md`.
-- Read through ### 11.5, ### 11.1. 
+- Read ### 11.5, ### 11.1. 
 - *TODO*: read through the rest in ## 11.
 
 
