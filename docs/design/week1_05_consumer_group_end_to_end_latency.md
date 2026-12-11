@@ -59,8 +59,8 @@ encodes that as a first-class architecture that deliberately mirrors
 > *JVM* (Kafka Streams) consumer. The 2026-05-18 gap-plan revision (lines
 > 70–71), written after the GIL investigation, redefines PR #5 as a **Python
 > consumer group of processes** specifically so the project *demonstrates*
-> the symmetric GIL ceiling on the consume side — a stronger portfolio
-> narrative ("found the ceiling on produce, proved the same reasoning on
+> the symmetric GIL ceiling on the consume side — a stronger
+> result ("found the ceiling on produce, proved the same reasoning on
 > consume"). The JVM cross-language consumer is demoted to a future item
 > (§9).
 
@@ -242,7 +242,7 @@ worker_entry,mp_runner,aggregator,report}.py` mirrors `load_mp/`.
 - Maximum code-pattern reuse (the `spawn`-pool, the
   `model_dump`-across-the-pickling-boundary trick, the
   re-percentile-the-union aggregation) — all proven in `load_mp`.
-- The structural symmetry *is* the portfolio story: produce and consume hit
+- The structural symmetry *is* the story: produce and consume hit
   the same wall and take the same escape. Reviewers can diff the two trees.
 
 **Trade-off:** Some duplicated scaffolding rather than a shared generic
@@ -294,7 +294,7 @@ one `Consumer`. Scale only by adding processes.
   `load_mp.process_planner` but with `workers_per_process` removed.
 
 **Trade-off:** None material — this is strictly simpler than the producer.
-The design-decision write-up itself is interview-grade (it shows the
+The design-decision write-up itself is worth reading (it shows the
 `W ≈ round(1/s)` model applied a second time and *correctly yielding a
 different answer*).
 

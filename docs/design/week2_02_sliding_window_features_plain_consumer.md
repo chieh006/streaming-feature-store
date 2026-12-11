@@ -3,11 +3,11 @@
 **Phase:** 1 — Real-Time Feature Store & Streaming Pipeline
 **Week:** 2 — Validation & Feature Computation
 **Scope:** First sub-bullet of the Week 2 feature-computation step in
-[`gap_project_plan.md`](gap_project_plan.md) (line 81) — *"Sliding window
+`gap_project_plan.md` (line 81) — *"Sliding window
 aggregations (clicks in last 5 minutes, purchase count in last 24 hours) —
-the canonical streaming interview topic, invest the most time here."*
+the canonical streaming use case, invest the most time here."*
 **Supersedes:** [`week2_02_sliding_window_features.md`](week2_02_sliding_window_features.md)
-(the PyFlink design — kept as an interview artifact, not implemented).
+(the PyFlink design — kept as a design record, not implemented).
 **Author:** Auto-generated design document
 **Date:** 2026-06-07
 
@@ -147,12 +147,12 @@ window state in ordinary Python dictionaries. Reject PyFlink for this project.
   cross-cluster state, and JVM-speed UDFs matter when per-key state exceeds a
   process's memory, when you need exactly-once with large state, or at
   100k+ evt/s. None hold at laptop scale (§8 shows total state ~tens of MB).
-- **The interview narrative is *stronger*, not weaker.** "I prototyped on
+- **The engineering story is *stronger*, not weaker.** "I prototyped on
   PyFlink, measured that its operational cost wasn't justified at my scale, and
   moved to a custom consumer while keeping identical windowing semantics — and
-  I can state exactly what would force me back to Flink" is a senior-level
-  tradeoff story. The superseded doc is retained precisely so the Flink
-  mechanics (panes, watermarks, lateness) are still demonstrably understood.
+  I can state exactly what would force me back to Flink" is a sound
+  tradeoff. The superseded doc is retained so the Flink
+  mechanics (panes, watermarks, lateness) stay documented.
 - **What would reverse this decision** (recorded for the §10 / system-design
   write-up): per-user state larger than process memory; joins across keys or
   streams; sub-second freshness SLAs; exactly-once with large state; or an
@@ -176,7 +176,7 @@ therefore process-local; no shared/external state store is needed.
   given to us for free by the partitioner.
 - **It is the symmetric extension of the Week 1 finding.** Week 1 established
   "scale by processes, one per partition-subset" for the sink and latency
-  consumers ([`gap_project_plan.md`](gap_project_plan.md) line 72). The feature
+  consumers (`gap_project_plan.md` line 72). The feature
   consumer is the same shape: a consumer group of ≤12 processes, each owning a
   disjoint partition subset and thus a disjoint user subset.
 - **Rebalances move state ownership, not correctness.** When a partition is
@@ -190,7 +190,7 @@ therefore process-local; no shared/external state store is needed.
 `pane_index -> SlidingAccumulator`, where
 `pane_index = event_time_ms // slide_ms`. A window ending at boundary `E`
 aggregates the `panes_per_window` panes whose index falls in
-`[(E - size)/slide, E/slide)`, merged with the **existing
+`(E - size)/slide, E/slide)`, merged with the **existing
 `SlidingWindowAggregator.merge`**. Panes older than `E - size - lateness` are
 garbage-collected.
 
@@ -236,7 +236,7 @@ assignment.
   processing time, divergence would be dominated by uninteresting clock skew.
   Event-time windowing keeps the divergence story focused on the *interesting*
   sources the plan calls out (late events, window boundaries, MP interleaving —
-  [`gap_project_plan.md`](gap_project_plan.md) line 103).
+  [`gap_project_plan.md` line 103).
 - **`max_event_time - skew` is the standard bounded-out-of-orderness rule.**
   It is exactly what `WatermarkStrategy.forBoundedOutOfOrderness` computes; we
   just compute it ourselves. 5 s is comfortably above measured producer→consumer
@@ -359,7 +359,7 @@ sliding-run-group` launches `N` via the `--num-workers` count.
 
 - **The Week 1 GIL ceiling applies and the fix is the same.** A single Python
   process caps at ~11–14 k evt/s on the GIL
-  ([`gap_project_plan.md`](gap_project_plan.md) line 72). The feeder runs at
+  (`gap_project_plan.md` line 72). The feeder runs at
   ~200 evt/s, so `N = 1` is fine for the demo, but the *design* is a process
   group so the narrative ("found the ceiling, scaled by processes, not
   threads") holds end-to-end.

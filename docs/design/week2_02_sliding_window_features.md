@@ -4,7 +4,7 @@
 > laptop scale: the JVM cluster + Apache Beam portability bridge + JAR
 > management + GIL-in-UDF cost made it operationally heavy and brittle (the
 > first smoke run failed on a Beam-worker Redis connection error before any
-> window emitted). It is **kept only as an interview/portfolio artifact** —
+> window emitted). It is **kept only as a design record** —
 > the windowing *semantics* documented here (pane-based pre-aggregation,
 > watermarks, allowed-lateness, the sink/idempotency contracts) are correct
 > and carry forward unchanged. The **active implementation** is a plain Python
@@ -14,9 +14,9 @@
 **Phase:** 1 — Real-Time Feature Store & Streaming Pipeline
 **Week:** 2 — Validation & Feature Computation
 **Scope:** First sub-bullet of the Week 2 feature-computation step in
-[`gap_project_plan.md`](gap_project_plan.md) (line 81) — *"Sliding
+`gap_project_plan.md` (line 81) — *"Sliding
 window aggregations (clicks in last 5 minutes, purchase count in last
-24 hours) — the canonical streaming interview topic, invest the most
+24 hours) — the canonical streaming use case, invest the most
 time here."* Builds a **stateful PyFlink job** that consumes from
 `validated-events` (produced by
 [`week2_01`](week2_01_validation_layer_and_dlq.md)), keys by `user_id`,
@@ -49,11 +49,10 @@ plan) are deferred per the plan's "skip if time-constrained" marker.
 
 ## 1. Overview
 
-This PR is the **interview-headlined deliverable of Week 2** —
-[`gap_project_plan.md`](gap_project_plan.md) line 81 explicitly says
-*"the canonical streaming interview topic, invest the most time
-here."* Every online-feature-store interview at every target company
-(DoorDash, Uber, Pinterest, Meta, Stripe) opens with some variation
+This PR is the **headline deliverable of Week 2** —
+`gap_project_plan.md` line 81 explicitly says
+*"the canonical streaming use case, invest the most time
+here."* Almost every online feature store starts from some variation
 of *"compute clicks-in-last-5-minutes for a user, in real time, with
 this throughput / freshness SLA"*. This PR is the answer in code.
 
@@ -72,7 +71,7 @@ streaming job that maintains, per `user_id` and per resolution, three
 | **24 h** | 24 hours | 1 hour | `purchases_24h`, `revenue_24h`, `avg_purchase_amount_24h`, `distinct_products_24h` |
 
 The 12 features above are the **demo-headline numbers**: each is one
-sentence in the portfolio write-up, and together they cover the three
+sentence in the write-up, and together they cover the three
 canonical resolutions (real-time, hour-scale, day-scale) that almost
 every ranker, recommender, fraud model, and personalization system
 consumes.
@@ -86,7 +85,7 @@ Three Flink properties make this PR pedagogically central:
   24 h / 1 h-slide window this is the difference between *unbounded* state
   and *constant* state (24 panes × counter-size per key). Articulating
   *why* this matters — and *what* an event-time interval-join would do
-  differently — is interview-grade signal.
+  differently — is the core of the design.
 - **Three resolutions, one keyed stream, one job.** A single PyFlink
   application reads `validated-events` once, keys by `user_id` once,
   and fans out to three parallel windowed operators (§2.4). The
@@ -100,9 +99,8 @@ Three Flink properties make this PR pedagogically central:
   (the Redis-side hash returns "missing field == 0") and notes the
   alternative — a parallel "tick" stream that periodically emits zero
   records for idle users — as a §9 follow-up. The choice has real
-  feature-correctness consequences and is one of the questions a sharp
-  interviewer reaches for after the candidate finishes the happy-path
-  whiteboard.
+  feature-correctness consequences and is one of the first questions to
+  ask once the happy path works.
 
 ### Out of Scope (Deferred to Later PRs)
 
@@ -205,7 +203,7 @@ Three Flink properties make this PR pedagogically central:
 advance by a slide interval shorter than the window duration*, with
 **slide < size** for all three resolutions. Tumbling (where slide ==
 size) is rejected; session windows are deferred per
-[`gap_project_plan.md`](gap_project_plan.md) line 82 ("skip if
+`gap_project_plan.md` line 82 ("skip if
 time-constrained").
 
 **Rationale:**
@@ -216,12 +214,12 @@ time-constrained").
   real-time use. A 5 m / 1 m-slide hopping window updates once a
   minute while still aggregating over a 5-minute lookback. This is
   *the* freshness vs cost tradeoff sliding windows exist to make.
-- **The interview script almost always uses "in the last X minutes".**
+- **Feature specs almost always say "in the last X minutes".**
   That phrasing maps to a *moving* lookback, not a wall-clock-bucket
   lookback. Tumbling produces calendar-aligned buckets ("between
   10:00 and 10:05"); sliding produces moving-window-aligned readouts
   ("the 5 minutes ending now"). Aligning the implementation with the
-  interview phrasing matters for the portfolio narrative.
+  way features are specified matters.
 - **Tumbling is a degenerate case of sliding.** If a future feature
   needs tumbling, the same code path supports it by setting
   `slide == size`. No second job class.
@@ -240,7 +238,7 @@ time-constrained").
 - **5 m / 1 m is the *real-time* resolution.** Targets sub-minute
   online inference freshness while keeping per-key state bounded at
   5 panes. This is the resolution every "online recommendation" or
-  "fraud detection" interview reaches for.
+  "fraud detection" feature reaches for.
 - **1 h / 5 m is the *short-history* resolution.** Targets
   hour-scale behavioral features (e.g. *"how many distinct products
   viewed in the last hour"*) with 5-minute emission freshness.
@@ -384,7 +382,7 @@ to surface ms-since-epoch).
   latency harness ([`week1_05`](week1_05_consumer_group_end_to_end_latency.md))
   measured producer-to-consumer p99 in the tens of milliseconds.
   Multi-producer-process interleaving
-  ([`gap_project_plan.md`](gap_project_plan.md) line 104) bounds
+  (`gap_project_plan.md` line 104) bounds
   out-of-orderness above by per-partition broker order plus
   inter-process scheduling jitter; 5 s is ~3 orders of magnitude
   above that floor.
@@ -607,8 +605,8 @@ load.
 
 **Rationale:**
 
-- **The skew is itself an interview talking point.** The portfolio
-  narrative is: *"we measured the partition skew, articulated the
+- **The skew is itself worth reporting.** The
+  write-up is: *"we measured the partition skew, articulated the
   three standard mitigations (two-level aggregation, salting,
   rebalancing the key), and chose to accept it at this scale."* That
   is a stronger story than silently pre-mitigating it.
@@ -650,7 +648,7 @@ existing infra compose file).
   are competitive, but its keyed-state model is
   per-application-instance (no separate state cluster). Flink's
   separate state backend + checkpoint coordinator is the cleaner
-  mental model and is the one the portfolio benefits from being
+  mental model and is the one worth being
   able to discuss.
 - **Acknowledged tradeoff.** PyFlink GIL behavior inside a UDF is
   a real concern at high throughput
@@ -1477,7 +1475,7 @@ Constraints:
    scope" enumerates this; the Redis hash already gives the
    read-side merge effectively for free. A Flink-side temporal join
    that produces a single `UnifiedFeatureVector` record per emission
-   tick is recorded as a portfolio-write-up extension.
+   tick is recorded as a write-up extension.
 6. **Java rewrite of the aggregators.** PyFlink UDFs serialize Python
    objects across the JVM boundary on every event; at benchmark-rate
    this becomes the dominant cost. A Java AggregateFunction with the

@@ -3,7 +3,7 @@
 **Phase:** 1 — Real-Time Feature Store & Streaming Pipeline
 **Week:** 2 — Validation & Feature Computation
 **Scope:** The Week 2 **Exactly-once semantics (EOS) — transactions layer**
-bullet of [`gap_project_plan.md`](gap_project_plan.md) (lines 84–86). Now that
+bullet of `gap_project_plan.md` (lines 84–86). Now that
 the pipeline has a real **consume → process → produce** cycle (the validator of
 [`week2_01`](week2_01_validation_layer_and_dlq.md) and the sliding-window
 consumer of
@@ -33,7 +33,7 @@ only the **transactional wrapping** is new.
 8. [Resource Budget & Constraints](#8-resource-budget--constraints)
 9. [Future Considerations](#9-future-considerations)
 10. [Open Questions](#10-open-questions)
-11. [Top 5 Concepts Worth Understanding (Interview Prep)](#11-top-5-concepts-worth-understanding-interview-prep)
+11. [Top 5 Concepts Worth Understanding](#11-top-5-concepts-worth-understanding)
 
 ---
 
@@ -93,7 +93,7 @@ transaction and are filtered below the broker's Last Stable Offset (LSO).
 ### What this PR does **not** do (the two load-bearing caveats)
 
 Both caveats are quoted verbatim from the plan's EOS bullet
-([`gap_project_plan.md`](gap_project_plan.md) lines 85–86) and are the spine of
+(`gap_project_plan.md` lines 85–86) and are the spine of
 the design:
 
 1. **`transactional.id` is per-process.** A transactional producer needs a
@@ -177,7 +177,7 @@ consumer. Leave the Postgres sink and the load/benchmark producers untouched.
   *producer* tax; this PR completes the picture by adding the *transactional*
   half and measuring its incremental cost (§2.9), closing the EOS story the
   Phase 5 system-design problem "1B events/day" needs
-  ([`gap_project_plan.md`](gap_project_plan.md) line 351).
+  (`gap_project_plan.md` line 351).
 
 ### 2.2 A `CommitStrategy` Seam (At-Least-Once vs Transactional)
 
@@ -297,7 +297,7 @@ to one producer** when `--eos` is on.
 **default** `isolation.level` of consumers *downstream of a transaction* from
 `read_uncommitted` to `read_committed`. The wired-but-inert knob from Week 1
 ([`avro_consumer.py`](../../src/streaming_feature_store/consumer/avro_consumer.py)
-§ docstring; [`gap_project_plan.md`](gap_project_plan.md) line 73) becomes
+§ docstring; `gap_project_plan.md` line 73) becomes
 **functional**.
 
 **Rationale:**
@@ -424,7 +424,7 @@ generated report (§7) rather than asserting a number up front.
   *conserved* tax: ~15% throughput when capacity-bound, or ~2.5–3× p95/p99 tail
   latency when rate-paced
   ([`week1_load_test_throughput_investigation.md`](../results/week1_load_test_throughput_investigation.md)
-  §4.4 / §4.4.1; [`gap_project_plan.md`](gap_project_plan.md) line 68/130). This
+  §4.4 / §4.4.1; `gap_project_plan.md` line 68/130). This
   PR adds two *new* costs on top: (a) transaction commit **markers** per batch
   (producer + broker), and (b) `read_committed` **consumer-side latency** (§2.5).
 - **At feeder scale the tax is latency, not throughput.** The pipeline runs at
@@ -917,9 +917,9 @@ Constraints:
    even though its own write stays at-least-once? Likely yes — note for the
    Week 4 batch source choice.
 
-## 11. Top 5 Concepts Worth Understanding (Interview Prep)
+## 11. Top 5 Concepts Worth Understanding
 
-These are the five load-bearing ideas in this PR — the ones an interviewer
+These are the five load-bearing ideas in this PR — the ones a reviewer
 probing "you said you built exactly-once, explain it" will dig into. Each is
 tied to the concrete code that implements it, with the question it tends to
 unlock.
@@ -927,19 +927,19 @@ unlock.
 > **Ordering note.** The items follow conceptual dependency order (the atomic
 > unit → the identity/fencing machinery that protects it → the consumer half
 > that makes it observable → the boundary where it stops → the
-> codebase-specific abort subtlety) — *not* strict interview criticality.
-> Ranked by criticality for a Senior/Staff ML-infra loop, study them as:
-> **11.1** (the atomic unit — the definitional core most candidates get
-> wrong) > **11.4** (Kafka txn ≠ cross-store atomicity — the staff-level
-> boundary question, and the one this *feature-store* project will be asked:
+> codebase-specific abort subtlety) — *not* importance.
+> Ranked by importance, read them as:
+> **11.1** (the atomic unit — the definitional core most often gotten
+> wrong) > **11.4** (Kafka txn ≠ cross-store atomicity — the key
+> boundary question, and the one this *feature-store* project must answer:
 > "does it cover Redis?") > **11.3** (read_committed/LSO — the classic
-> "still seeing duplicates" gotcha) > **11.2** (fencing — commonly asked,
-> but mechanism recall) > **11.5** (stateful abort — deep-cut differentiator,
-> shines in follow-up depth).
+> "still seeing duplicates" gotcha) > **11.2** (fencing — common,
+> but mostly mechanism) > **11.5** (stateful abort — the deepest cut,
+> specific to this codebase).
 
 ### 11.1 The atomic unit is `{output records} + {input offsets}`, not just the writes
 
-This is the single most important idea, and the one most candidates get wrong.
+This is the single most important idea, and the one most often gotten wrong.
 Exactly-once on a consume-process-produce loop is **not** "produce idempotently."
 It is: *the output records and the consumer offset that says "I read these
 inputs" commit or abort together, as one Kafka transaction.* The offset advance

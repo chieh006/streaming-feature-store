@@ -86,7 +86,7 @@ generated Markdown run report.
 ### Out of Scope (Deferred to Later PRs)
 
 - **Stateful feature computation (sliding-window aggregates).** Moved
-  to Week 2 PR #2 ([`gap_project_plan.md`](gap_project_plan.md)
+  to Week 2 PR #2 (`gap_project_plan.md`
   lines 80–81). Validation is stateless on purpose; bundling
   windowing in here would conflate two distinct review concerns.
   Session-window features (line 82) are deferred per the plan's
@@ -94,7 +94,7 @@ generated Markdown run report.
 - **EOS transactional wrapping of the consume-validate-produce cycle.**
   Moved to Week 2 PR #3 — design doc
   [`week2_03_exactly_once_transactions.md`](week2_03_exactly_once_transactions.md)
-  ([`gap_project_plan.md`](gap_project_plan.md) — Week 2 EOS bullet). The
+  (`gap_project_plan.md` — Week 2 EOS bullet). The
   validator ships with the same
   at-least-once-read + idempotent-write contract as the sink (idempotency
   keyed on `event_id` UUID for `validated-events`; idempotency keyed on
@@ -107,7 +107,7 @@ generated Markdown run report.
 - **Statistical drift detection on the validator's reject rate.** A
   spike in the `Invalid` rate is a smoke signal worth alerting on, but
   the alerting wiring lands in Week 5
-  ([`gap_project_plan.md`](gap_project_plan.md) — freshness monitoring
+  (`gap_project_plan.md` — freshness monitoring
   bullet), not here.
 - **Flink/Kafka Streams implementation.** This PR uses Python on top
   of the existing `AvroEventConsumer` and `AvroEventProducer`. The
@@ -184,7 +184,7 @@ rationale.)*
   windowing, no keyed state, no watermark reasoning. The two
   capabilities that justify the JVM/Flink complexity tax for feature
   computation
-  ([`gap_project_plan.md`](gap_project_plan.md) — Week 2 GIL caveat,
+  (`gap_project_plan.md` — Week 2 GIL caveat,
   line 88) are not exercised by this PR.
 - **The GIL throughput ceiling is irrelevant at the feeder rate and
   cheap to dodge at benchmark rate.** The continuous feeder produces
@@ -216,12 +216,12 @@ rationale.)*
   one-engine-for-the-whole-pipeline operational simplicity. The
   Python-on-`AvroEventConsumer` choice here is deliberate for laptop
   scale and pedagogical cleanliness; the Flink migration is recorded
-  in §9 as a portfolio-talking-point follow-up.
+  in §9 as a follow-up.
 
 ### 2.2 Validator as a Separate Stream Processor (Not Bundled with Feature Compute)
 
 **Decision:** The validator and the feature-computation processor
-([`gap_project_plan.md`](gap_project_plan.md) — Week 2 second bullet)
+(`gap_project_plan.md` — Week 2 second bullet)
 are **two physically separate stream processors** with the
 `validated-events` topic as the boundary between them, even though they
 are listed under the same Week 2 plan section.
@@ -248,8 +248,8 @@ are listed under the same Week 2 plan section.
   from the input topic. This is the standard streaming
   decomposition pattern.
 - **Plan-level alignment.** The earlier "Are these two bulletpoints
-  preferably for two separate PRs?" discussion ([this PR is the first
-  of the two](gap_project_plan.md#L79-L82)) reached the same
+  preferably for two separate PRs?" discussion (this PR is the first
+  of the two) reached the same
   conclusion. This decision codifies it at the design-doc level.
 
 ### 2.3 DLQ Format: Avro Envelope with Preserved Original Bytes
@@ -1246,7 +1246,7 @@ Constraints:
    Python consumer, not Flink — see
    [`week2_02_sliding_window_features_plain_consumer.md`](week2_02_sliding_window_features_plain_consumer.md))
    would collapse the two stream processors into one and avoid the
-   `validated-events` topic hop. The portfolio-narrative argument is
+   `validated-events` topic hop. The design argument is
    that **the topic boundary is intentional for failure isolation
    (§2.2)**; collapsing it is a deliberate operational tradeoff. Worth
    building once Week 2 PR #2 lands, as a comparative benchmark
@@ -1260,7 +1260,7 @@ Constraints:
 3. **Statistical drift on the invalid-rate.** A spike in DLQ rate is
    the canonical "something changed upstream" signal. Week 5's
    freshness-monitoring framework
-   ([`gap_project_plan.md`](gap_project_plan.md) — Week 5 first bullet)
+   (`gap_project_plan.md` — Week 5 first bullet)
    will subscribe to `dead-letter-queue` and emit a `WARN` if
    `invalid_rate` exceeds a rolling 1-h baseline by >3σ.
 4. **Validator config as Avro schema in the registry.** Currently the

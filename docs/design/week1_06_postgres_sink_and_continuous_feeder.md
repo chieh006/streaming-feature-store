@@ -75,7 +75,7 @@ never been measured — this PR closes that gap as a free side effect.
 ### Out of Scope (Deferred to Later PRs)
 
 - **Consume-process-produce EOS / transactional producer.** Moved to Week 2
-  ([`gap_project_plan.md`](gap_project_plan.md) — Week 2 EOS bullet), because
+  (`gap_project_plan.md` — Week 2 EOS bullet), because
   Kafka transactions only earn their keep when there is a real
   "process" step (feature compute + Redis write) to wrap atomically. A
   Week 1 transactional-producer PR with no transform would be a config
@@ -158,7 +158,7 @@ not as a Kafka Connect JDBC Sink Connector.
 - **Acknowledged tradeoff.** Kafka Connect is the production-correct choice
   for sinks at scale: SMT chain, auto-scaling, DLQ support, schema
   evolution handling, REST control plane. This is called out in §9
-  (Future Considerations) so that the portfolio narrative is honest about
+  (Future Considerations) so that the design is honest about
   why a real deployment would use Connect.
 
 ### 2.2 Idempotent Inserts via `ON CONFLICT (event_id) DO NOTHING`

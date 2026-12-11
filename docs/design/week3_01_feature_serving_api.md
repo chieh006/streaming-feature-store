@@ -2,7 +2,7 @@
 
 **Phase:** 1 — Real-Time Feature Store & Streaming Pipeline
 **Week:** 3 — Online Feature Serving Layer
-**Scope:** The first Week 3 bullet of [`gap_project_plan.md`](gap_project_plan.md)
+**Scope:** The first Week 3 bullet of `gap_project_plan.md`
 (lines 90–91): *"Build a REST API (FastAPI) that serves features for a given
 entity (user ID) from Redis — skip gRPC here; you will build gRPC streaming in
 Phase 3 (LLM serving) where it actually matters."* Also folds in the Week 3
@@ -32,7 +32,7 @@ online store written by
 8. [Resource Budget & Constraints](#8-resource-budget--constraints)
 9. [Future Considerations](#9-future-considerations)
 10. [Open Questions](#10-open-questions)
-11. [Top 5 Concepts Worth Understanding (Interview Prep)](#11-top-5-concepts-worth-understanding-interview-prep)
+11. [Top 5 Concepts Worth Understanding](#11-top-5-concepts-worth-understanding)
 
 ---
 
@@ -103,7 +103,7 @@ auth — a thin, correct, typed adapter from the Redis write contract to HTTP.
    Redis RTT; REST keeps the surface curl-able and the Pydantic contract
    first-class (§2.1, §11.3).
 4. **Caching, auth, rate limiting.** Out of scope at laptop scale; discussed
-   as interview talking points only (§9.4).
+   as design notes only (§9.4).
 
 ### Deliverables
 
@@ -298,7 +298,7 @@ scaling axis anywhere in this design.
   deliberately:** the event loop provides *concurrency* (many overlapped I/O
   waits per process); workers provide *parallelism* (many cores of CPU-bound
   framework work). Conflating them — or reaching for threads to get either —
-  is the classic error the portfolio narrative calls out.
+  is the classic error this project keeps calling out.
 - **Stateless by construction, so scaling is trivial.** Unlike the Week 2
   consumer (per-partition state ownership), the API holds no per-user state —
   any worker can serve any user — so there is no partition-affinity story to
@@ -345,7 +345,7 @@ sidecar cache.
 - **A cache in front of Redis is a solution without a problem at this scale.**
   Localhost Redis serves a hash read in ~0.1–0.5 ms; an in-process cache would
   add a staleness layer *on top of* a store whose entire job is freshness, for
-  no measurable latency win. The interview-grade discussion (when a serving
+  no measurable latency win. The fuller discussion (when a serving
   cache *does* make sense: hot-key skew at network-attached-Redis scale,
   request coalescing) is exactly that — discussion, recorded in §9.4 per the
   plan's "be ready to discuss without having implemented" framing (line 93).
@@ -779,7 +779,7 @@ serves both far below capacity.
    alongside the `HGETALL` (cheap, key-granular) or have the writer stamp an
    `updated_ms_{res}` field (field-granular, +3 fields). Deferred with the
    freshness-SLA work it belongs to.
-4. **Caching / pooling interview talking points (not implemented, per plan
+4. **Caching / pooling design notes (not implemented, per plan
    line 93).** Hot-key request coalescing (single-flight), per-process LRU
    with ~100 ms TTL for skewed traffic, Redis client-side caching
    (`CLIENT TRACKING`), and why none of them pay rent below ~10 k req/s on a
@@ -811,17 +811,16 @@ serves both far below capacity.
    worth one sentence in the benchmark doc (it is a free ~10–20 % on the
    framework overhead), but no design impact.
 
-## 11. Top 5 Concepts Worth Understanding (Interview Prep)
+## 11. Top 5 Concepts Worth Understanding
 
 > **Ordering note.** The items follow the document's architectural flow,
 > inside-out (storage layout → read contract → protocol → process model →
 > system-wide semantics), each building context for the next — *not*
-> interview criticality. Ranked by criticality for a Senior/Staff ML-infra
-> loop, study them as: **11.5** (freshness-budget composition — the most
-> senior signal) > **11.1** (data layout drives latency — the most commonly
-> probed) > **11.4** (GIL/processes — this portfolio's running narrative) >
-> **11.2** (sparsity contract — depth differentiator) > **11.3** (REST vs
-> gRPC — frequently asked, shallowest).
+> importance. Ranked by importance, read them as: **11.5**
+> (freshness-budget composition — the deepest idea) > **11.1** (data
+> layout drives latency — the most broadly useful) > **11.4**
+> (GIL/processes — this project's running theme) > **11.2** (sparsity
+> contract) > **11.3** (REST vs gRPC — the shallowest).
 
 ### 11.1 The online-store read path: hash-per-entity, one round trip
 
@@ -851,7 +850,7 @@ record ⇒ no `HSET`), and TTLs erase idle users entirely. That keeps the store
 O(active users), not O(all users) — but it moves work to the reader, which
 must *synthesize* zeros and treat key expiry as **feature decay, not data
 loss**. The contract spans writer and reader as one unit; this PR ships the
-reader half and pins both halves together with drift-guard tests. Interview
+reader half and pins both halves together with drift-guard tests. The key
 framing: "missing data" in an online store is usually *semantically zero*, and
 deciding that explicitly (vs 404-ing) is a modeling decision, not an HTTP one.
 
@@ -864,7 +863,7 @@ those: the budget is Redis RTT + Python framework time, and JSON-vs-protobuf
 is microseconds of it. So the decision is *sequencing*, not religion: REST now
 (curl-able, Pydantic-native, OpenAPI for free), gRPC in Phase 3 where
 token streaming makes it structurally necessary. Being able to say *when each
-wins and why this workload doesn't care* is the senior answer.
+wins and why this workload doesn't care* is the real answer.
 
 ### 11.4 Two orthogonal concurrency axes: event loop × worker processes
 

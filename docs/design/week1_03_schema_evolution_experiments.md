@@ -132,7 +132,7 @@ that matrix.
 
 **Rationale:**
 - The gap plan specifies these three exact mutations (line 66). Following the
-  spec lets the deliverable map 1:1 onto interview talking points.
+  spec keeps the drills 1:1 with the plan.
 - Three is also the minimum that exercises three distinct Registry rules.
   Fewer would not cover the lattice; more would be repetitive at this stage.
 - We additionally include **two negative-control drills** as `pytest`-only
@@ -672,7 +672,7 @@ No new ports, no new containers, no new long-running processes.
 1. **`FORWARD` / `FULL` / `NONE` deep-dive PR.** This PR is `BACKWARD`-only
    per the gap plan. A natural follow-up runs the same matrix under the
    other compatibility modes and collates the outcomes — useful for
-   interview talking points like "why does FULL reject what BACKWARD allows?"
+   questions like "why does FULL reject what BACKWARD allows?"
 
 2. **CI gate on `BACKWARD`.** A GitHub Actions workflow that, on every PR
    touching `schemas/ecommerce/v1/`, runs `register_schemas.py --check-only`
